@@ -119,6 +119,19 @@ def _download_extract_tool(rctx, tool_name, binary):
                 file = archive_file,
                 url = binary["url"],
             ))
+
+        # Archives don't always record the executable bit, so set it explicitly,
+        # as rctx.download does above. Windows has no such bit.
+        if not rctx.os.name.startswith("windows"):
+            result = rctx.execute(["chmod", "+x", archive_file])
+            if result.return_code != 0:
+                fail("{tool_name} ({os}, {cpu}): Cannot make {file} executable: {stderr}".format(
+                    tool_name = tool_name,
+                    os = binary["os"],
+                    cpu = binary["cpu"],
+                    file = archive_file,
+                    stderr = result.stderr,
+                ))
         rctx.symlink(archive_file, target_executable)
     elif binary["kind"] == "pkg":
         # Binaries of kind "pkg" behave differently depending on the presence of pkgutil.

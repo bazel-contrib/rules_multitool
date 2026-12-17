@@ -22,4 +22,11 @@ multitool.hub(
     hub_name = "alt",
     lockfile = "//:multitool.lock.json",
 )
+
+# test fixture: a tool whose archive doesn't mark it as executable
+non_executable_archive = use_repo_rule("//:non_executable_archive.bzl", "non_executable_archive")
+
+non_executable_archive(name = "non_executable_archive")
+
+multitool.hub(lockfile = "@non_executable_archive//:multitool.lock.json")
 use_repo(multitool, "alt", "multitool")
