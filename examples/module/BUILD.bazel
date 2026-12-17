@@ -40,6 +40,20 @@ sh_test(
     env = {"BUILD_WORKSPACE_DIRECTORY": "."},
 )
 
+sh_test(
+    name = "integration_test_non_executable_archive",
+    srcs = ["integration_test.sh"],
+    args = [
+        "$(location @multitool//tools/non-executable)",
+    ],
+    data = ["@multitool//tools/non-executable"],
+    # the tool is a shell script
+    target_compatible_with = select({
+        "@platforms//os:windows": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+)
+
 add_dummy_file(
     name = "add_dummy_file",
     tool = "@multitool//tools/target-determinator",
